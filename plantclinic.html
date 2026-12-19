@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlantClinic Assist - prototype</title>
+<meta name="claude:search" content="A clickable mobile prototype for smallholder farmers in Sri Lanka. The farmer picks a crop (paddy, tomato, chilli), adds an optional leaf photo, answers two questions about the leaf marks, and gets a likely problem with integrated pest management advice and pesticide safety reminders. Works in English, Tamil and Sinhala. The diagnosis is simulated by simple rules. Resembles a crop doctor or plant disease helper app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Sinhala:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5ef;--ink:#16241b;--mute:#4d5f51;--card:#fff;--line:#cbd6c4;--g:#1f5a35;--gt:#fff;--warn:#7a4a00;--warnbg:#fff0c9;--bad:#a3281f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a13;--ink:#e8f0e6;--mute:#a3b6a6;--card:#17261c;--line:#2c4233;--g:#7bd08f;--gt:#0b1a10;--warn:#f2c46b;--warnbg:#3a2c0c;--bad:#ff8a7e}}
+:root[data-theme="dark"]{--bg:#0f1a13;--ink:#e8f0e6;--mute:#a3b6a6;--card:#17261c;--line:#2c4233;--g:#7bd08f;--gt:#0b1a10;--warn:#f2c46b;--warnbg:#3a2c0c;--bad:#ff8a7e}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Noto Sans","Noto Sans Tamil","Noto Sans Sinhala",system-ui,sans-serif}
+main{max-width:440px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
+h2{font-size:21px;line-height:1.3;margin:18px 0 10px;font-weight:700}
+h3{font-size:17px;margin:0 0 6px}
+.lang{display:flex;gap:6px}
+.lang button{min-height:40px;min-width:44px;padding:0 10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;font:inherit;font-size:15px}
+.lang button[aria-pressed="true"]{background:var(--g);color:var(--gt);border-color:var(--g)}
+.sim{background:var(--warnbg);color:var(--warn);padding:8px 12px;border-radius:8px;font-size:14px;margin-bottom:12px}
+.steps{display:flex;gap:6px;margin:0 0 6px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--g)}
+.tiles{display:grid;gap:10px}
+.tile,.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;font:inherit;cursor:pointer}
+.tile .e{font-size:34px;line-height:1}
+.tile b{font-size:20px}
+.opt{min-height:56px;border-radius:12px}
+.opt[aria-pressed="true"]{border-color:var(--g);background:color-mix(in srgb,var(--g) 14%,var(--card));font-weight:600}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:14px;padding:0 18px;border:0;border-radius:14px;background:var(--g);color:var(--gt);font:inherit;font-weight:700;font-size:18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card.alert{border-color:var(--bad)}
+.meta{color:var(--mute);font-size:15px}
+.thumb{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px}
+ul{padding-left:20px;margin:6px 0}
+li{margin:6px 0}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pics div{display:flex;align-items:center;gap:8px;font-size:15px}
+.pics span{font-size:26px}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.link{background:none;border:0;color:var(--g);font:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+input[type=file]{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+const T={
+en:{app:"PlantClinic Assist",crop:"Which crop is affected?",photo:"Add a leaf photo",hint:"Hold one affected leaf flat, in daylight, and fill the frame. The photo stays on your phone.",choose:"Take or choose a photo",skip:"Continue without a photo",look:"What do the marks on the leaf look like?",fast:"Are new leaves getting marked within 3 days?",yes:"Yes",no:"No",see:"See result",next:"Next",back:"Back",result:"Likely problem",advice:"What to do now",safety:"Before you spray",again:"Start again",clinic:"Show this result to your Agricultural Instructor or the nearest plant clinic before buying any product.",sim:"Prototype: the result comes from simple rules. It is not a real AI model.",hist:"Recent checks",clear:"Clear history",m1:"Possible match",m0:"No clear match",u1:"Act today. The spread looks fast.",u0:"Check the same plants again in 2 days.",nothing:"No checks yet."},
+ta:{app:"PlantClinic Assist",crop:"எந்தப் பயிர் பாதிக்கப்பட்டுள்ளது?",photo:"இலைப் படத்தைச் சேர்க்கவும்",choose:"படம் எடுக்கவும் / தேர்வு செய்யவும்",result:"சாத்தியமான பிரச்சினை",advice:"இப்போது செய்ய வேண்டியவை",safety:"மருந்து தெளிப்பதற்கு முன்",again:"மீண்டும் தொடங்கு",clinic:"எந்தப் பொருளையும் வாங்குவதற்கு முன் இந்த முடிவை உங்கள் விவசாயப் போதனாசிரியர் அல்லது அருகிலுள்ள தாவர மருத்துவ நிலையத்தில் காட்டவும்."},
+si:{app:"PlantClinic Assist",crop:"බලපෑමට ලක්වූ බෝගය කුමක්ද?",photo:"කොළයේ ඡායාරූපයක් එක් කරන්න",choose:"ඡායාරූපයක් ගන්න / තෝරන්න",result:"සිදුවිය හැකි ගැටලුව",advice:"දැන් කළ යුතු දේ",safety:"ඉසීමට පෙර",again:"නැවත ආරම්භ කරන්න",clinic:"කිසිදු නිෂ්පාදනයක් මිල දී ගැනීමට පෙර මෙම ප්‍රතිඵලය ඔබේ කෘෂිකර්ම උපදේශක හෝ ආසන්නතම ශාක සායනය වෙත පෙන්වන්න."}
+};
+const CROPS=[
+{id:"paddy",e:"🌾",n:{en:"Paddy",ta:"நெல்",si:"වී"},o:[["Spindle-shaped spots with grey centres","blast"],["Small oval brown spots","brownspot"],["Yellow patches, no clear spots","none"],["I’m not sure","none"]]},
+{id:"tomato",e:"🍅",n:{en:"Tomato",ta:"தக்காளி",si:"තක්කාලි"},o:[["Brown spots with a ring pattern","early"],["Dark, water-soaked patches","late"],["Leaves curling up, plant stunted","tcurl"],["I’m not sure","none"]]},
+{id:"chilli",e:"🌶️",n:{en:"Chilli",ta:"மிளகாய்",si:"මිරිස්"},o:[["Leaves curling or crinkled","ccurl"],["Round spots with pale grey centres","cerco"],["Dark sunken spots on fruit","anthr"],["I’m not sure","none"]]}
+];
+const DX={
+blast:{n:"Rice blast",d:"A fungal disease. Spots are spindle-shaped with grey centres and it spreads in humid, cloudy weather.",tips:["Hold back extra nitrogen fertiliser until the problem is confirmed.","Mark the affected patch and check the rows around it every 2 days.","Avoid very dense planting next season and ask for a recommended variety."]},
+brownspot:{n:"Brown spot",d:"A fungal leaf disease with small oval brown spots. It is often worse where plants are short of nutrients.",tips:["Ask your Agricultural Instructor about soil nutrition.","Keep seed and field clean of old infected straw and weeds.","Check the patch again in 2 days and note whether it grows."]},
+early:{n:"Early blight",d:"A fungal disease with brown spots that show rings, usually on the older, lower leaves first.",tips:["Remove the worst lower leaves and take them out of the field.","Water at the base of the plant and not over the leaves.","Rotate with a non-tomato crop next season."]},
+late:{n:"Late blight",d:"A fast-moving disease with dark, water-soaked patches. It thrives in cool, wet weather.",tips:["Remove and bag badly affected plants. Do not leave them in the bed.","Avoid watering in the evening.","Contact your Agricultural Instructor the same day. Late blight can spread quickly."]},
+tcurl:{n:"Possible leaf curl virus",d:"Upward curling and stunting can point to a virus that whiteflies carry from plant to plant.",tips:["Look under leaves for small white flies.","Use yellow sticky traps to check how many there are.","Remove badly affected young plants early, and avoid spraying unregulated doses."]},
+ccurl:{n:"Chilli leaf curl",d:"Curled, crinkled leaves can come from a virus carried by whiteflies, or from mite or thrips damage. A plant clinic can tell which.",tips:["Bring one curled shoot to a plant clinic in a closed bag.","Look under leaves for whiteflies, thrips or tiny mites.","Remove badly affected plants early and keep weeds down."]},
+cerco:{n:"Cercospora leaf spot",d:"A fungal leaf spot with round marks that have pale grey centres and darker edges.",tips:["Remove the most spotted leaves.","Avoid working in the field while leaves are wet.","Space plants so air can move between rows."]},
+anthr:{n:"Anthracnose of fruit",d:"A fungal disease that causes dark, sunken spots on chilli fruit.",tips:["Pick off and remove infected fruit.","Avoid harvesting when plants are wet.","Use clean seed next season."]},
+none:{n:"No clear match",d:"The answers do not point to one problem this prototype knows.",tips:["Take a fresh sample of the affected plant to the nearest plant clinic.","Note when the marks first appeared and how fast they spread."]}
+};
+const SAFE=[["🧤","Wear gloves"],["😷","Wear a mask"],["🥾","Wear boots"],["📖","Read the label"],["🚫","Never mix products unless the label says so"],["🗑️","Do not reuse empty containers"]];
+const S={lang:"en",step:0,crop:null,photo:null,sym:null,fast:null,dx:null};
+const t=k=>(T[S.lang]&&T[S.lang][k])||T.en[k];
+const crop=()=>CROPS.find(c=>c.id===S.crop);
+function hist(){try{return JSON.parse(localStorage.getItem("pca-history")||"[]")}catch(e){return[]}}
+function save(x){try{const h=hist();h.unshift(x);localStorage.setItem("pca-history",JSON.stringify(h.slice(0,5)))}catch(e){}}
+function clearHist(){try{localStorage.removeItem("pca-history")}catch(e){}}
+function bar(n){return '<div class="steps" aria-hidden="true">'+[0,1,2,3].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</div>'}
+function render(){
+ let h='<header><h1>🌿 '+t("app")+'</h1><div class="lang" role="group" aria-label="Language">'+
+ [["en","EN"],["ta","தமிழ்"],["si","සිං"]].map(l=>'<button data-a="lang" data-v="'+l[0]+'" aria-pressed="'+(S.lang===l[0])+'">'+l[1]+'</button>').join('')+'</div></header>';
+ h+='<div class="sim">'+t("sim")+'</div>'+bar(S.step);
+ if(S.step===0){
+  h+='<h2>'+t("crop")+'</h2><div class="tiles">'+CROPS.map(c=>'<button class="tile" data-a="crop" data-v="'+c.id+'"><span class="e">'+c.e+'</span><b>'+(c.n[S.lang]||c.n.en)+'</b></button>').join('')+'</div>';
+  const H=hist();
+  h+='<h2 style="font-size:17px">'+t("hist")+'</h2><div class="card">'+(H.length?H.map(x=>'<div class="row"><span>'+x.c+' · '+x.p+'</span><span class="meta">'+x.d+'</span></div>').join('')+'<button class="link" data-a="clr">'+t("clear")+'</button>':'<span class="meta">'+t("nothing")+'</span>')+'</div>';
+ }
+ if(S.step===1){
+  h+='<h2>'+t("photo")+'</h2><p class="meta">'+t("hint")+'</p>'+(S.photo?'<img class="thumb" alt="Your leaf photo" src="'+S.photo+'">':'')+
+  '<label class="btn" for="f" tabindex="0" role="button" style="cursor:pointer">'+t("choose")+'</label><input id="f" type="file" accept="image/*" capture="environment">'+
+  '<button class="btn'+(S.photo?'':' ghost')+'" data-a="toSym">'+(S.photo?t("next"):t("skip"))+'</button><button class="link" data-a="back">'+t("back")+'</button>';
+ }
+ if(S.step===2){
+  const c=crop();
+  h+='<h2>'+t("look")+'</h2><div class="tiles">'+c.o.map((o,i)=>'<button class="opt" data-a="sym" data-v="'+i+'" aria-pressed="'+(S.sym===i)+'">'+o[0]+'</button>').join('')+'</div>'+
+  '<h2>'+t("fast")+'</h2><div class="tiles" style="grid-template-columns:1fr 1fr"><button class="opt" data-a="fast" data-v="y" aria-pressed="'+(S.fast==="y")+'">'+t("yes")+'</button><button class="opt" data-a="fast" data-v="n" aria-pressed="'+(S.fast==="n")+'">'+t("no")+'</button></div>'+
+  '<button class="btn" data-a="go"'+(S.sym===null||S.fast===null?' disabled':'')+'>'+t("see")+'</button><button class="link" data-a="back">'+t("back")+'</button>';
+ }
+ if(S.step===3){
+  const d=DX[S.dx],none=S.dx==="none";
+  h+='<h2>'+t("result")+'</h2><div class="card'+(S.fast==="y"?' alert':'')+'"><h3>'+d.n+'</h3><p style="margin:0">'+d.d+'</p><p class="meta" style="margin:8px 0 0">'+(none?t("m0"):t("m1"))+' · '+(S.fast==="y"?t("u1"):t("u0"))+'</p>'+(S.photo?'<img class="thumb" alt="Your leaf photo" src="'+S.photo+'">':'')+'</div>'+
+  '<div class="card"><h3>'+t("advice")+'</h3><ul>'+d.tips.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
+  '<div class="card"><h3>'+t("safety")+'</h3><div class="pics">'+SAFE.map(s=>'<div><span aria-hidden="true">'+s[0]+'</span>'+s[1]+'</div>').join('')+'</div></div>'+
+  '<div class="card alert"><p style="margin:0">'+t("clinic")+'</p></div><button class="btn" data-a="reset">'+t("again")+'</button>';
+ }
+ document.getElementById("app").innerHTML=h;window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==="lang")S.lang=v;
+ if(a==="crop"){S.crop=v;S.step=1}
+ if(a==="toSym"){S.sym=null;S.fast=null;S.step=2}
+ if(a==="back")S.step=Math.max(0,S.step-1);
+ if(a==="sym")S.sym=+v;
+ if(a==="fast")S.fast=v;
+ if(a==="go"){S.dx=crop().o[S.sym][1];S.step=3;save({c:crop().n.en,p:DX[S.dx].n,d:new Date().toLocaleDateString()})}
+ if(a==="reset"){S.step=0;S.crop=null;S.photo=null;S.sym=null;S.fast=null;S.dx=null}
+ if(a==="clr")clearHist();
+ render();
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.getAttribute&&e.target.getAttribute("for")==="f"){e.preventDefault();document.getElementById("f").click()}});
+document.addEventListener("change",e=>{
+ if(e.target.id!=="f"||!e.target.files[0])return;
+ const r=new FileReader();r.onload=()=>{S.photo=r.result;render()};r.readAsDataURL(e.target.files[0]);
+});
+render();
+</script>
+</body>
+</html>

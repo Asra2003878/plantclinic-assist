@@ -1,0 +1,11 @@
+{
+  "name": "plantclinic-assist",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Prototype crop health advisory (rule-based, simulated) for smallholder farmers in Sri Lanka. HDIT 21143 group project.",
+  "scripts": {
+    "test": "node tests/triage.test.js && node tests/i18n.test.js && node tests/storage.test.js && node tests/files.test.js",
+    "start": "npx serve ."
+  },
+  "license": "UNLICENSED"
+}

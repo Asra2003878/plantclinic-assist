@@ -1,0 +1,17 @@
+{
+  "name": "PlantClinic Assist (prototype)",
+  "short_name": "PlantClinic",
+  "description": "Prototype crop health advisory for smallholder farmers. The result comes from simple rules, not a real AI model.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f5ef",
+  "theme_color": "#1f5a35",
+  "lang": "en",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
